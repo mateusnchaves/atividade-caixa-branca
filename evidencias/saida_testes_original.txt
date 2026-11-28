@@ -1,0 +1,190 @@
+==================================================================
+Bateria de testes — código ORIGINAL (ProcessadorPedidos legado)
+Executado em: 2026-11-28 17:25:35
+Java: 21.0.13.1 (Ubuntu)
+==================================================================
+
+[CT01] PASSOU  |  calcularAcrescimo  |  caminho: C1
+   Pré-condição: instância nova
+   Entrada.....: ("PIX", 100.0, 1)
+   Esperado....: 0.00
+   Observado...: 0.00
+
+[CT02] PASSOU  |  calcularAcrescimo  |  caminho: C2
+   Pré-condição: instância nova
+   Entrada.....: ("CREDITO", 100.0, 3)
+   Esperado....: 8.00
+   Observado...: 8.00
+
+[CT03] PASSOU  |  calcularAcrescimo  |  caminho: C3
+   Pré-condição: instância nova
+   Entrada.....: ("CREDITO", 100.0, 1)
+   Esperado....: 3.00
+   Observado...: 3.00
+
+[CT04] FALHOU  |  calcularAcrescimo  |  caminho: C4
+   Pré-condição: instância nova
+   Entrada.....: ("BOLETO", 100.0, 1) — forma inexistente
+   Esperado....: exceção IllegalArgumentException*
+   Observado...: 0.00
+
+[CT05] PASSOU  |  calcularAcrescimo  |  caminho: C2 (limite parcelas=2)
+   Pré-condição: instância nova
+   Entrada.....: ("CREDITO", 100.0, 2)
+   Esperado....: 8.00
+   Observado...: 8.00
+
+[CT06] FALHOU  |  calcularAcrescimo  |  caminho: C4 (deveria ser C2)
+   Pré-condição: instância nova
+   Entrada.....: ("credito", 100.0, 3) — minúsculas
+   Esperado....: 8.00
+   Observado...: 0.00
+
+[CT07] FALHOU  |  calcularAcrescimo  |  caminho: exceção no nó 2
+   Pré-condição: instância nova
+   Entrada.....: (null, 100.0, 1)
+   Esperado....: exceção IllegalArgumentException*
+   Observado...: exceção NullPointerException: Cannot invoke "String.hashCode()" because "<local7>" is null
+
+[CT08] FALHOU  |  calcularAcrescimo  |  caminho: C3 (parcelas inválidas)
+   Pré-condição: instância nova
+   Entrada.....: ("CREDITO", 100.0, 0)
+   Esperado....: exceção IllegalArgumentException*
+   Observado...: 3.00
+
+[CT09] FALHOU  |  calcularAcrescimo  |  caminho: C2 (subtotal negativo)
+   Pré-condição: instância nova
+   Entrada.....: ("CREDITO", -100.0, 3)
+   Esperado....: exceção IllegalArgumentException*
+   Observado...: -8.00
+
+[CT10] FALHOU  |  processar  |  caminho: CB1
+   Pré-condição: instância nova
+   Entrada.....: ({}, "PIX", false, 1) — pedido vazio
+   Esperado....: retorno=false; ultimoTotal=0.00
+   Observado...: retorno=true; ultimoTotal=0.00
+
+[CT11] PASSOU  |  processar  |  caminho: CB2
+   Pré-condição: instância nova
+   Entrada.....: ({50.0}, "PIX", false, 1)
+   Esperado....: retorno=true; ultimoTotal=50.00
+   Observado...: retorno=true; ultimoTotal=50.00
+
+[CT12] FALHOU  |  processar  |  caminho: CB3
+   Pré-condição: instância nova
+   Entrada.....: ({-10.0}, "PIX", false, 1) — preço negativo
+   Esperado....: retorno=false; ultimoTotal=0.00
+   Observado...: retorno=true; ultimoTotal=0.00
+
+[CT13] PASSOU  |  processar  |  caminho: CB4
+   Pré-condição: instância nova
+   Entrada.....: ({50.0}, "PIX", true, 1) — VIP abaixo do limite
+   Esperado....: retorno=true; ultimoTotal=50.00
+   Observado...: retorno=true; ultimoTotal=50.00
+
+[CT14] PASSOU  |  processar  |  caminho: CB5
+   Pré-condição: instância nova
+   Entrada.....: ({200.0}, "PIX", true, 1) — VIP com desconto
+   Esperado....: retorno=true; ultimoTotal=180.00
+   Observado...: retorno=true; ultimoTotal=180.00
+
+[CT15] FALHOU  |  processar  |  caminho: CB6 (tentativa; inviável)
+   Pré-condição: instância nova
+   Entrada.....: ({+Infinity}, "PIX", false, 1)
+   Esperado....: retorno=false; ultimoTotal=0.00
+   Observado...: retorno=true; ultimoTotal=Infinity
+
+[CT16] FALHOU  |  processar  |  caminho: CB3 (NaN)
+   Pré-condição: instância nova
+   Entrada.....: ({NaN}, "PIX", false, 1)
+   Esperado....: retorno=false; ultimoTotal=0.00
+   Observado...: retorno=true; ultimoTotal=0.00
+
+[CT17] PASSOU  |  processar  |  caminho: CB7
+   Pré-condição: instância nova
+   Entrada.....: (null, "PIX", false, 1)
+   Esperado....: retorno=false; ultimoTotal=0.00
+   Observado...: retorno=false; ultimoTotal=0.00
+
+[CT18] FALHOU  |  processar  |  caminho: CB7 + estado
+   Pré-condição: instância que já aprovou {50.0}, PIX (ultimoTotal=50.00)
+   Entrada.....: (null, "PIX", false, 1)
+   Esperado....: retorno=false; ultimoTotal=50.00
+   Observado...: retorno=true; ultimoTotal=50.00
+
+[CT19] PASSOU  |  processar + calcularAcrescimo  |  caminho: CB8
+   Pré-condição: instância nova
+   Entrada.....: ({50.0}, null, false, 1)
+   Esperado....: retorno=false; ultimoTotal=0.00
+   Observado...: retorno=false; ultimoTotal=0.00
+
+[CT20] FALHOU  |  processar + calcularAcrescimo  |  caminho: CB8 + estado
+   Pré-condição: instância que já aprovou {50.0}, PIX (ultimoTotal=50.00)
+   Entrada.....: ({80.0}, null, false, 1)
+   Esperado....: retorno=false; ultimoTotal=50.00
+   Observado...: retorno=true; ultimoTotal=50.00
+
+[CT21] PASSOU  |  processar  |  caminho: CB4 (limite VIP = 100)
+   Pré-condição: instância nova
+   Entrada.....: ({100.0}, "PIX", true, 1)
+   Esperado....: retorno=true; ultimoTotal=100.00
+   Observado...: retorno=true; ultimoTotal=100.00
+
+[CT22] FALHOU  |  processar  |  caminho: CB5 (limite VIP = 100.01)
+   Pré-condição: instância nova
+   Entrada.....: ({100.01}, "PIX", true, 1)
+   Esperado....: retorno=true; ultimoTotal=90.01
+   Observado...: retorno=true; ultimoTotal=90.009
+
+[CT23] PASSOU  |  processar + calcularAcrescimo  |  caminho: CB2 + C2
+   Pré-condição: instância nova
+   Entrada.....: ({100.0}, "CREDITO", false, 3)
+   Esperado....: retorno=true; ultimoTotal=108.00
+   Observado...: retorno=true; ultimoTotal=108.00
+
+[CT24] PASSOU  |  processar + calcularAcrescimo  |  caminho: CB5 + C2
+   Pré-condição: instância nova
+   Entrada.....: ({200.0}, "CREDITO", true, 2)
+   Esperado....: retorno=true; ultimoTotal=194.40
+   Observado...: retorno=true; ultimoTotal=194.40
+
+[CT25] PASSOU  |  processar + calcularAcrescimo  |  caminho: CB2 + C3
+   Pré-condição: instância nova
+   Entrada.....: ({100.0}, "CREDITO", false, 1)
+   Esperado....: retorno=true; ultimoTotal=103.00
+   Observado...: retorno=true; ultimoTotal=103.00
+
+[CT26] FALHOU  |  processar  |  caminho: CB2 (precisão)
+   Pré-condição: instância nova
+   Entrada.....: ({0.1, 0.2}, "PIX", false, 1)
+   Esperado....: retorno=true; ultimoTotal=0.30
+   Observado...: retorno=true; ultimoTotal=0.30000000000000004
+
+[CT27] FALHOU  |  processar + calcularAcrescimo  |  caminho: CB2 + C4
+   Pré-condição: instância nova
+   Entrada.....: ({100.0}, "BOLETO", false, 1)
+   Esperado....: retorno=false; ultimoTotal=0.00
+   Observado...: retorno=true; ultimoTotal=100.00
+
+[CT28] FALHOU  |  processar + calcularAcrescimo  |  caminho: CB2 + C4 (deveria ser C2)
+   Pré-condição: instância nova
+   Entrada.....: ({100.0}, "credito", false, 3)
+   Esperado....: retorno=true; ultimoTotal=108.00
+   Observado...: retorno=true; ultimoTotal=100.00
+
+[CT29] FALHOU  |  processar + calcularAcrescimo (stub)  |  caminho: CB8 via test double
+   Pré-condição: stub cujo calcularAcrescimo lança IllegalStateException
+   Entrada.....: ({50.0}, "PIX", false, 1)
+   Esperado....: exceção IllegalStateException*
+   Observado...: retorno=false; ultimoTotal=0.00
+
+[CT30] PASSOU  |  processar + calcularAcrescimo (stub)  |  caminho: CB6 via test double
+   Pré-condição: stub cujo calcularAcrescimo devolve -100.0
+   Entrada.....: ({50.0}, "PIX", false, 1)
+   Esperado....: retorno=false; ultimoTotal=0.00
+   Observado...: retorno=false; ultimoTotal=0.00
+
+------------------------------------------------------------------
+RESUMO: 30 casos | 14 passaram | 16 falharam
+------------------------------------------------------------------
+Tabela gravada em: evidencias/resultado_testes_original.md

@@ -1,0 +1,244 @@
+==================================================================
+Bateria de testes — código REVISADO (ProcessadorPedidos corrigido)
+Executado em: 2026-11-28 17:25:35
+Java: 21.0.13.1 (Ubuntu)
+==================================================================
+
+[CT01] PASSOU  |  calcularAcrescimo  |  caminho: C1
+   Pré-condição: instância nova
+   Entrada.....: (PIX, 100.00, 1)
+   Esperado....: 0.00
+   Observado...: 0.00
+
+[CT02] PASSOU  |  calcularAcrescimo  |  caminho: C2
+   Pré-condição: instância nova
+   Entrada.....: (CREDITO, 100.00, 3)
+   Esperado....: 8.00
+   Observado...: 8.00
+
+[CT03] PASSOU  |  calcularAcrescimo  |  caminho: C3
+   Pré-condição: instância nova
+   Entrada.....: (CREDITO, 100.00, 1)
+   Esperado....: 3.00
+   Observado...: 3.00
+
+[CT04] PASSOU  |  calcularAcrescimo  |  caminho: C4
+   Pré-condição: instância nova
+   Entrada.....: ("BOLETO" -> sem valor no enum, 100.00, 1)
+   Esperado....: exceção IllegalArgumentException*
+   Observado...: exceção IllegalArgumentException: Forma de pagamento é obrigatória.
+
+[CT05] PASSOU  |  calcularAcrescimo  |  caminho: C2 (limite parcelas=2)
+   Pré-condição: instância nova
+   Entrada.....: (CREDITO, 100.00, 2)
+   Esperado....: 8.00
+   Observado...: 8.00
+
+[CT06] PASSOU  |  calcularAcrescimo  |  caminho: C2
+   Pré-condição: instância nova
+   Entrada.....: ("credito" -> CREDITO, 100.00, 3)
+   Esperado....: 8.00
+   Observado...: 8.00
+
+[CT07] PASSOU  |  calcularAcrescimo  |  caminho: validação
+   Pré-condição: instância nova
+   Entrada.....: (null, 100.00, 1)
+   Esperado....: exceção IllegalArgumentException*
+   Observado...: exceção IllegalArgumentException: Forma de pagamento é obrigatória.
+
+[CT08] PASSOU  |  calcularAcrescimo  |  caminho: validação
+   Pré-condição: instância nova
+   Entrada.....: (CREDITO, 100.00, 0)
+   Esperado....: exceção IllegalArgumentException*
+   Observado...: exceção IllegalArgumentException: Crédito aceita de 1 a 12 parcelas (informado: 0).
+
+[CT09] PASSOU  |  calcularAcrescimo  |  caminho: validação
+   Pré-condição: instância nova
+   Entrada.....: (CREDITO, -100.00, 3)
+   Esperado....: exceção IllegalArgumentException*
+   Observado...: exceção IllegalArgumentException: Subtotal deve ser informado e não pode ser negativo.
+
+[CT10] PASSOU  |  processar  |  caminho: CB1
+   Pré-condição: instância nova
+   Entrada.....: ({}, "PIX", false, 1) — pedido vazio
+   Esperado....: retorno=false; ultimoTotal=0.00
+   Observado...: retorno=false; ultimoTotal=0.00
+
+[CT11] PASSOU  |  processar  |  caminho: CB2
+   Pré-condição: instância nova
+   Entrada.....: ({50.0}, "PIX", false, 1)
+   Esperado....: retorno=true; ultimoTotal=50.00
+   Observado...: retorno=true; ultimoTotal=50.00
+
+[CT12] PASSOU  |  processar  |  caminho: CB3
+   Pré-condição: instância nova
+   Entrada.....: ({-10.0}, "PIX", false, 1) — preço negativo
+   Esperado....: retorno=false; ultimoTotal=0.00
+   Observado...: retorno=false; ultimoTotal=0.00
+
+[CT13] PASSOU  |  processar  |  caminho: CB4
+   Pré-condição: instância nova
+   Entrada.....: ({50.0}, "PIX", true, 1) — VIP abaixo do limite
+   Esperado....: retorno=true; ultimoTotal=50.00
+   Observado...: retorno=true; ultimoTotal=50.00
+
+[CT14] PASSOU  |  processar  |  caminho: CB5
+   Pré-condição: instância nova
+   Entrada.....: ({200.0}, "PIX", true, 1) — VIP com desconto
+   Esperado....: retorno=true; ultimoTotal=180.00
+   Observado...: retorno=true; ultimoTotal=180.00
+
+[CT15] PASSOU  |  processar  |  caminho: CB6 (cenário)
+   Pré-condição: instância nova
+   Entrada.....: ({+Infinity}, "PIX", false, 1)
+   Esperado....: retorno=false; ultimoTotal=0.00
+   Observado...: retorno=false; ultimoTotal=0.00
+
+[CT16] PASSOU  |  processar  |  caminho: CB3 (NaN)
+   Pré-condição: instância nova
+   Entrada.....: ({NaN}, "PIX", false, 1)
+   Esperado....: retorno=false; ultimoTotal=0.00
+   Observado...: retorno=false; ultimoTotal=0.00
+
+[CT17] PASSOU  |  processar  |  caminho: CB7
+   Pré-condição: instância nova
+   Entrada.....: (null, "PIX", false, 1)
+   Esperado....: retorno=false; ultimoTotal=0.00
+   Observado...: retorno=false; ultimoTotal=0.00
+
+[CT18] PASSOU  |  processar  |  caminho: CB7 + estado
+   Pré-condição: instância que já aprovou {50.0}, PIX (ultimoTotal=50.00)
+   Entrada.....: (null, "PIX", false, 1)
+   Esperado....: retorno=false; ultimoTotal=50.00
+   Observado...: retorno=false; ultimoTotal=50.00
+
+[CT19] PASSOU  |  processar + calcularAcrescimo  |  caminho: CB8
+   Pré-condição: instância nova
+   Entrada.....: ({50.0}, null, false, 1)
+   Esperado....: retorno=false; ultimoTotal=0.00
+   Observado...: retorno=false; ultimoTotal=0.00
+
+[CT20] PASSOU  |  processar + calcularAcrescimo  |  caminho: CB8 + estado
+   Pré-condição: instância que já aprovou {50.0}, PIX (ultimoTotal=50.00)
+   Entrada.....: ({80.0}, null, false, 1)
+   Esperado....: retorno=false; ultimoTotal=50.00
+   Observado...: retorno=false; ultimoTotal=50.00
+
+[CT21] PASSOU  |  processar  |  caminho: CB4 (limite VIP = 100)
+   Pré-condição: instância nova
+   Entrada.....: ({100.0}, "PIX", true, 1)
+   Esperado....: retorno=true; ultimoTotal=100.00
+   Observado...: retorno=true; ultimoTotal=100.00
+
+[CT22] PASSOU  |  processar  |  caminho: CB5 (limite VIP = 100.01)
+   Pré-condição: instância nova
+   Entrada.....: ({100.01}, "PIX", true, 1)
+   Esperado....: retorno=true; ultimoTotal=90.01
+   Observado...: retorno=true; ultimoTotal=90.01
+
+[CT23] PASSOU  |  processar + calcularAcrescimo  |  caminho: CB2 + C2
+   Pré-condição: instância nova
+   Entrada.....: ({100.0}, "CREDITO", false, 3)
+   Esperado....: retorno=true; ultimoTotal=108.00
+   Observado...: retorno=true; ultimoTotal=108.00
+
+[CT24] PASSOU  |  processar + calcularAcrescimo  |  caminho: CB5 + C2
+   Pré-condição: instância nova
+   Entrada.....: ({200.0}, "CREDITO", true, 2)
+   Esperado....: retorno=true; ultimoTotal=194.40
+   Observado...: retorno=true; ultimoTotal=194.40
+
+[CT25] PASSOU  |  processar + calcularAcrescimo  |  caminho: CB2 + C3
+   Pré-condição: instância nova
+   Entrada.....: ({100.0}, "CREDITO", false, 1)
+   Esperado....: retorno=true; ultimoTotal=103.00
+   Observado...: retorno=true; ultimoTotal=103.00
+
+[CT26] PASSOU  |  processar  |  caminho: CB2 (precisão)
+   Pré-condição: instância nova
+   Entrada.....: ({0.1, 0.2}, "PIX", false, 1)
+   Esperado....: retorno=true; ultimoTotal=0.30
+   Observado...: retorno=true; ultimoTotal=0.30
+
+[CT27] PASSOU  |  processar + calcularAcrescimo  |  caminho: CB2 + C4
+   Pré-condição: instância nova
+   Entrada.....: ({100.0}, "BOLETO", false, 1)
+   Esperado....: retorno=false; ultimoTotal=0.00
+   Observado...: retorno=false; ultimoTotal=0.00
+
+[CT28] PASSOU  |  processar + calcularAcrescimo  |  caminho: CB2 + C2
+   Pré-condição: instância nova
+   Entrada.....: ({100.0}, "credito", false, 3)
+   Esperado....: retorno=true; ultimoTotal=108.00
+   Observado...: retorno=true; ultimoTotal=108.00
+
+[CT29] PASSOU  |  processar + calcularAcrescimo (stub)  |  caminho: CB8 via test double
+   Pré-condição: stub cujo calcularAcrescimo lança IllegalStateException
+   Entrada.....: ({50.0}, "PIX", false, 1)
+   Esperado....: exceção IllegalStateException*
+   Observado...: exceção IllegalStateException: falha simulada no cálculo do acréscimo
+
+[CR01] PASSOU  |  processar  |  caminho: rejeição com motivo
+   Pré-condição: instância nova
+   Entrada.....: (null, "PIX", false, 1)
+   Esperado....: O pedido deve ter ao menos um item.
+   Observado...: O pedido deve ter ao menos um item.
+
+[CR02] PASSOU  |  processar / isAprovado  |  caminho: estado reiniciado
+   Pré-condição: instância que já aprovou {50.0}, PIX (ultimoTotal=50.00)
+   Entrada.....: ({-1.0}, "PIX", false, 1)
+   Esperado....: isAprovado=false; ultimoTotal=50.00
+   Observado...: isAprovado=false; ultimoTotal=50.00
+
+[CR03] PASSOU  |  processar  |  caminho: parcelas PIX
+   Pré-condição: instância nova
+   Entrada.....: ({50.0}, "PIX", false, 3)
+   Esperado....: PIX aceita somente 1 parcela*
+   Observado...: PIX aceita somente 1 parcela (informado: 3).
+
+[CR04] PASSOU  |  processar + calcularAcrescimo  |  caminho: limite máx. parcelas
+   Pré-condição: instância nova
+   Entrada.....: ({100.0}, "CREDITO", false, 12)
+   Esperado....: retorno=true; ultimoTotal=108.00
+   Observado...: retorno=true; ultimoTotal=108.00
+
+[CR05] PASSOU  |  processar  |  caminho: acima do máx. parcelas
+   Pré-condição: instância nova
+   Entrada.....: ({100.0}, "CREDITO", false, 13)
+   Esperado....: Crédito aceita de 1 a 12 parcelas*
+   Observado...: Crédito aceita de 1 a 12 parcelas (informado: 13).
+
+[CR06] PASSOU  |  processar  |  caminho: normalização do código
+   Pré-condição: instância nova
+   Entrada.....: ({50.0}, "  pix ", false, 1)
+   Esperado....: retorno=true; ultimoTotal=50.00
+   Observado...: retorno=true; ultimoTotal=50.00
+
+[CR07] PASSOU  |  calcularAcrescimo  |  caminho: validação subtotal
+   Pré-condição: instância nova
+   Entrada.....: (CREDITO, null, 1)
+   Esperado....: exceção IllegalArgumentException*
+   Observado...: exceção IllegalArgumentException: Subtotal deve ser informado e não pode ser negativo.
+
+[CR08] PASSOU  |  processar  |  caminho: limite preço = 0
+   Pré-condição: instância nova
+   Entrada.....: ({0.0, 10.0}, "PIX", false, 1)
+   Esperado....: retorno=true; ultimoTotal=10.00
+   Observado...: retorno=true; ultimoTotal=10.00
+
+[CR09] PASSOU  |  processar  |  caminho: vários itens + VIP
+   Pré-condição: instância nova
+   Entrada.....: ({60.0, 50.5}, "PIX", true, 1)
+   Esperado....: retorno=true; ultimoTotal=99.45
+   Observado...: retorno=true; ultimoTotal=99.45
+
+[CR10] PASSOU  |  processar / getMotivoRejeicao  |  caminho: motivo limpo após aprovação
+   Pré-condição: instância que acabou de rejeitar null
+   Entrada.....: ({50.0}, "PIX", false, 1)
+   Esperado....: retorno=true; motivo=null
+   Observado...: retorno=true; motivo=null
+
+------------------------------------------------------------------
+RESUMO: 39 casos | 39 passaram | 0 falharam
+------------------------------------------------------------------
+Tabela gravada em: evidencias/resultado_testes_revisado.md

@@ -1,0 +1,34 @@
+// Grafo de fluxo de controle — calcularAcrescimo(String, double, int) — código ORIGINAL
+// N = 9 nós, E = 11 arestas, P = 1  =>  V(G) = 11 - 9 + 2 = 4
+digraph calcularAcrescimo {
+    graph [fontname="Helvetica", fontsize=12, labelloc="t", nodesep=0.6, ranksep=0.5,
+           label="calcularAcrescimo(...) — original\nN = 9   E = 11   P = 1   V(G) = 4"];
+    node  [fontname="Helvetica", fontsize=11, shape=box, margin="0.12,0.05",
+           style=filled, fillcolor="#FFFFFF"];
+    edge  [fontname="Helvetica", fontsize=9];
+
+    n1 [label=<<B>1</B><BR/><FONT POINT-SIZE="9">L7 entrada<BR/>acrescimo = 0</FONT>>, shape=box, style="rounded,filled", fillcolor="#E8F1FB"];
+    n2 [label=<<B>2</B><BR/><FONT POINT-SIZE="9">L8 switch<BR/>(pagamento)</FONT>>, shape=box, style="filled,bold", fillcolor="#FFF4D6"];
+    n3 [label=<<B>3</B><BR/><FONT POINT-SIZE="9">L9-11 PIX<BR/>acrescimo=0; break</FONT>>, shape=box, style="rounded,filled", fillcolor="#FFFFFF"];
+    n4 [label=<<B>4</B><BR/><FONT POINT-SIZE="9">L12-13 CREDITO<BR/>if (parcelas &gt; 1)</FONT>>, shape=box, style="filled,bold", fillcolor="#FFF4D6"];
+    n5 [label=<<B>5</B><BR/><FONT POINT-SIZE="9">L14<BR/>subtotal*0.08</FONT>>, shape=box, style="rounded,filled", fillcolor="#FFFFFF"];
+    n6 [label=<<B>6</B><BR/><FONT POINT-SIZE="9">L16<BR/>subtotal*0.03</FONT>>, shape=box, style="rounded,filled", fillcolor="#FFFFFF"];
+    n7 [label=<<B>7</B><BR/><FONT POINT-SIZE="9">L17-18<BR/>fim if; break</FONT>>, shape=box, style="rounded,filled", fillcolor="#FFFFFF"];
+    n8 [label=<<B>8</B><BR/><FONT POINT-SIZE="9">L19-20 default<BR/>acrescimo = 0</FONT>>, shape=box, style="rounded,filled", fillcolor="#FFFFFF"];
+    n9 [label=<<B>9</B><BR/><FONT POINT-SIZE="9">L21-22<BR/>return acrescimo<BR/>(saída)</FONT>>, shape=box, style="rounded,filled,bold", fillcolor="#E6F4EA"];
+
+    n1 -> n2 [label=" a1"];
+    n2 -> n3 [label=" a2: \"PIX\""];
+    n2 -> n4 [label=" a3: \"CREDITO\""];
+    n2 -> n8 [label=" a4: default"];
+    n4 -> n5 [label=" a5: V"];
+    n4 -> n6 [label=" a6: F"];
+    n5 -> n7 [label=" a7"];
+    n6 -> n7 [label=" a8"];
+    n3 -> n9 [label=" a9: break"];
+    n7 -> n9 [label=" a10: break"];
+    n8 -> n9 [label=" a11"];
+
+    {rank=same; n3; n4; n8}
+    {rank=same; n5; n6}
+}

@@ -1,0 +1,46 @@
+// Grafo de fluxo de controle — processar(double[], String, boolean, int) — código ORIGINAL
+// N = 13 nós, E = 19 arestas (16 normais + 3 excepcionais), P = 1  =>  V(G) = 19 - 13 + 2 = 8
+// Convenções: condição composta (vip && subtotal > 100) dividida em dois nós predicados (6 e 7);
+// arestas tracejadas vermelhas = desvios excepcionais para o catch (RuntimeException).
+digraph processar {
+    graph [fontname="Helvetica", fontsize=12, labelloc="t", nodesep=0.7, ranksep=0.45,
+           label="processar(...) — original\nN = 13   E = 19 (16 normais + 3 excepcionais)   P = 1   V(G) = 8"];
+    node  [fontname="Helvetica", fontsize=11, shape=box, margin="0.12,0.05",
+           style=filled, fillcolor="#FFFFFF"];
+    edge  [fontname="Helvetica", fontsize=9];
+
+    n1 [label=<<B>1</B><BR/><FONT POINT-SIZE="9">L26-28 entrada<BR/>subtotal=0; try; i=0</FONT>>, shape=box, style="rounded,filled", fillcolor="#E8F1FB"];
+    n2 [label=<<B>2</B><BR/><FONT POINT-SIZE="9">L28 for<BR/>i &lt; precos.length</FONT>>, shape=box, style="filled,bold", fillcolor="#FFF4D6"];
+    n3 [label=<<B>3</B><BR/><FONT POINT-SIZE="9">L29 if<BR/>precos[i] &gt;= 0</FONT>>, shape=box, style="filled,bold", fillcolor="#FFF4D6"];
+    n4 [label=<<B>4</B><BR/><FONT POINT-SIZE="9">L30<BR/>subtotal += precos[i]</FONT>>, shape=box, style="rounded,filled", fillcolor="#FFFFFF"];
+    n5 [label=<<B>5</B><BR/><FONT POINT-SIZE="9">L28<BR/>i++</FONT>>, shape=box, style="rounded,filled", fillcolor="#FFFFFF"];
+    n6 [label=<<B>6</B><BR/><FONT POINT-SIZE="9">L33 if<BR/>vip</FONT>>, shape=box, style="filled,bold", fillcolor="#FFF4D6"];
+    n7 [label=<<B>7</B><BR/><FONT POINT-SIZE="9">L33<BR/>subtotal &gt; 100</FONT>>, shape=box, style="filled,bold", fillcolor="#FFF4D6"];
+    n8 [label=<<B>8</B><BR/><FONT POINT-SIZE="9">L34<BR/>subtotal *= 0.90</FONT>>, shape=box, style="rounded,filled", fillcolor="#FFFFFF"];
+    n9 [label=<<B>9</B><BR/><FONT POINT-SIZE="9">L36 total = subtotal +<BR/>calcularAcrescimo(...)</FONT>>, shape=box, style="rounded,filled", fillcolor="#FFFFFF"];
+    n10 [label=<<B>10</B><BR/><FONT POINT-SIZE="9">L37 if<BR/>total &gt;= 0</FONT>>, shape=box, style="filled,bold", fillcolor="#FFF4D6"];
+    n11 [label=<<B>11</B><BR/><FONT POINT-SIZE="9">L38-39 ultimoTotal=total;<BR/>aprovado=true</FONT>>, shape=box, style="rounded,filled", fillcolor="#FFFFFF"];
+    n12 [label=<<B>12</B><BR/><FONT POINT-SIZE="9">L41-42 catch<BR/>(RuntimeException) vazio</FONT>>, shape=box, style="rounded,filled", fillcolor="#FDE7E7"];
+    n13 [label=<<B>13</B><BR/><FONT POINT-SIZE="9">L44 return aprovado<BR/>(saída)</FONT>>, shape=box, style="rounded,filled,bold", fillcolor="#E6F4EA"];
+
+    n1  -> n2  [label=" b1"];
+    n2  -> n3  [label=" b2: V"];
+    n3  -> n4  [label=" b3: V"];
+    n3  -> n5  [label=" b4: F"];
+    n4  -> n5  [label=" b5"];
+    n5  -> n2  [label=" b6: volta"];
+    n2  -> n6  [label=" b7: F (fim do laço)"];
+    n6  -> n7  [label=" b8: V"];
+    n6  -> n9  [label=" b9: F"];
+    n7  -> n8  [label=" b10: V"];
+    n7  -> n9  [label=" b11: F"];
+    n8  -> n9  [label=" b12"];
+    n9  -> n10 [label=" b13"];
+    n10 -> n11 [label=" b14: V"];
+    n10 -> n13 [label=" b15: F"];
+    n11 -> n13 [label=" b16"];
+
+    n2  -> n12 [label=" e1: NPE\n(precos == null)", style=dashed, color="#C62828", fontcolor="#C62828"];
+    n9  -> n12 [label=" e2: NPE\n(pagamento == null)", style=dashed, color="#C62828", fontcolor="#C62828"];
+    n12 -> n13 [label=" e3", style=dashed, color="#C62828", fontcolor="#C62828"];
+}
