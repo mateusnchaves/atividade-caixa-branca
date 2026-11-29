@@ -1,6 +1,6 @@
 # Atividade de Teste de Caixa Branca — Cenário 3: Processamento de Pedidos
 
-- **Aluno:** Mateus Novais Chaves — RA 251382 — Análise e Desenvolvimento de Sistemas (Facens)
+- **Aluno:** Mateus Novais Chaves — Análise e Desenvolvimento de Sistemas (Facens)
 - **Repositório:** https://github.com/mateusnchaves/atividade-caixa-branca
 - **Código-base:** `ProcessadorPedidos` (Java) — métodos `calcularAcrescimo(...)` e `processar(...)`
 - **Modalidade:** individual
@@ -48,6 +48,7 @@ atividade-caixa-branca/
 │   └── run-tests.bat              # Windows
 ├── diagramas/                 # grafos: fonte (.dot) e imagens (.png/.svg)
 ├── evidencias/                # saídas reais da execução dos testes e da métrica de V(G)
+│   └── windows/                   # saídas da execução no Windows (testes\run-tests.bat)
 ├── PLANO_DE_TESTE.xlsx        # aba CAIXA BRANCA (ESTÁTICO) preenchida
 └── README.md                  # este relatório
 ```
@@ -79,7 +80,7 @@ O script:
 1. compila `original/` + testes do original em `build/original` e `revisado/` + testes do revisado em `build/revisado`. São separados porque as duas classes têm o mesmo nome;
 2. roda a bateria do **original**. Nela, as falhas são esperadas e demonstram os defeitos do legado;
 3. roda a bateria do **revisado**, onde todos os casos devem passar;
-4. regrava as evidências em `evidencias/`: `saida_testes_*.txt` (saída do terminal) e `resultado_testes_*.md` (tabela).
+4. regrava as evidências: `saida_testes_*.txt` (saída do terminal) e `resultado_testes_*.md` (tabela). O `run-tests.sh` grava em `evidencias/` e o `run-tests.bat` grava em `evidencias/windows/`, para que as duas execuções fiquem registradas lado a lado.
 
 O código de saída do script é o número de falhas do **revisado**, então `0` significa sucesso.
 
@@ -103,7 +104,12 @@ dot -Tpng -Gdpi=150 diagramas/grafo_calcularAcrescimo.dot -o diagramas/grafo_cal
 pip install lizard && lizard original/ProcessadorPedidos.java revisado/*.java          # V(G) por ferramenta
 ```
 
-**O que foi realmente executado:** as duas baterias rodaram em OpenJDK 21.0.13 (Linux), compiladas com `--release 11`. As saídas completas estão em [`evidencias/`](evidencias/). Resultado: original **14/30** casos passaram (16 falhas que evidenciam defeitos); revisado **39/39** casos passaram.
+**O que foi realmente executado:**
+
+- **Linux:** as duas baterias rodaram em OpenJDK 21.0.13, compiladas com `--release 11`. As saídas estão em [`evidencias/`](evidencias/), e as tabelas da seção 7 foram geradas a partir delas.
+- **Windows:** as baterias também rodaram no computador do aluno pelo `testes\run-tests.bat`. As saídas estão em [`evidencias/windows/`](evidencias/windows/), com a versão do Java registrada no cabeçalho de cada arquivo.
+
+ Resultado: original **14/30** casos passaram (16 falhas que evidenciam defeitos); revisado **39/39** casos passaram.
 
 ---
 
@@ -315,6 +321,7 @@ A aresta b15 (`total >= 0` falso) nunca é percorrida pela implementação real.
 - Valores do original são formatados com 2 casas quando cabem; quando o `double` tem mais casas, o valor exato é mostrado (ex.: `0.30000000000000004`) para o defeito ficar visível.
 - As tabelas abaixo foram **geradas a partir da execução real**. Fontes: [`evidencias/resultado_testes_original.md`](evidencias/resultado_testes_original.md), [`evidencias/resultado_testes_revisado.md`](evidencias/resultado_testes_revisado.md) e as saídas de terminal `evidencias/saida_testes_*.txt`.
 - **Evidência reproduzível:** `testes/run-tests.bat` (Windows) ou `bash testes/run-tests.sh`. Cada caso é um `v.caso("CTxx", ...)` em `testes/original/TestesOriginal.java` e `testes/revisado/TestesRevisado.java`.
+- **Coluna Evidência:** cada link abre a linha exata do log de execução (`evidencias/saida_testes_*.txt`) onde aparecem o caso, a pré-condição, a entrada, o esperado, o observado e a situação.
 
 **Tipos de caso:**
 - **normais:** CT01–CT03, CT11, CT13, CT14, CT23–CT25;
@@ -325,38 +332,38 @@ A aresta b15 (`total >= 0` falso) nunca é percorrida pela implementação real.
 
 ### 7.1 Casos executados nas duas versões
 
-| ID | Método | Caminho | Pré-condição | Entrada | Resultado esperado | Observado — original | Situação | Observado — revisado | Situação |
-|---|---|---|---|---|---|---|---|---|---|
-| CT01 | calcularAcrescimo | C1 | instância nova | `("PIX", 100.0, 1)` | `0.00` | `0.00` | ✅ passou | `0.00` | ✅ passou |
-| CT02 | calcularAcrescimo | C2 | instância nova | `("CREDITO", 100.0, 3)` | `8.00` | `8.00` | ✅ passou | `8.00` | ✅ passou |
-| CT03 | calcularAcrescimo | C3 | instância nova | `("CREDITO", 100.0, 1)` | `3.00` | `3.00` | ✅ passou | `3.00` | ✅ passou |
-| CT04 | calcularAcrescimo | C4 | instância nova | `("BOLETO", 100.0, 1) — forma inexistente` | `exceção IllegalArgumentException*` | `0.00` | ❌ falhou | `exceção IllegalArgumentException: Forma de pagamento é obrigatória.` | ✅ passou |
-| CT05 | calcularAcrescimo | C2 (limite parcelas=2) | instância nova | `("CREDITO", 100.0, 2)` | `8.00` | `8.00` | ✅ passou | `8.00` | ✅ passou |
-| CT06 | calcularAcrescimo | C4 (deveria ser C2) | instância nova | `("credito", 100.0, 3) — minúsculas` | `8.00` | `0.00` | ❌ falhou | `8.00` | ✅ passou |
-| CT07 | calcularAcrescimo | exceção no nó 2 | instância nova | `(null, 100.0, 1)` | `exceção IllegalArgumentException*` | `exceção NullPointerException: Cannot invoke "String.hashCode()" because "<local7>" is null` | ❌ falhou | `exceção IllegalArgumentException: Forma de pagamento é obrigatória.` | ✅ passou |
-| CT08 | calcularAcrescimo | C3 (parcelas inválidas) | instância nova | `("CREDITO", 100.0, 0)` | `exceção IllegalArgumentException*` | `3.00` | ❌ falhou | `exceção IllegalArgumentException: Crédito aceita de 1 a 12 parcelas (informado: 0).` | ✅ passou |
-| CT09 | calcularAcrescimo | C2 (subtotal negativo) | instância nova | `("CREDITO", -100.0, 3)` | `exceção IllegalArgumentException*` | `-8.00` | ❌ falhou | `exceção IllegalArgumentException: Subtotal deve ser informado e não pode ser negativo.` | ✅ passou |
-| CT10 | processar | CB1 | instância nova | `({}, "PIX", false, 1) — pedido vazio` | `retorno=false; ultimoTotal=0.00` | `retorno=true; ultimoTotal=0.00` | ❌ falhou | `retorno=false; ultimoTotal=0.00` | ✅ passou |
-| CT11 | processar | CB2 | instância nova | `({50.0}, "PIX", false, 1)` | `retorno=true; ultimoTotal=50.00` | `retorno=true; ultimoTotal=50.00` | ✅ passou | `retorno=true; ultimoTotal=50.00` | ✅ passou |
-| CT12 | processar | CB3 | instância nova | `({-10.0}, "PIX", false, 1) — preço negativo` | `retorno=false; ultimoTotal=0.00` | `retorno=true; ultimoTotal=0.00` | ❌ falhou | `retorno=false; ultimoTotal=0.00` | ✅ passou |
-| CT13 | processar | CB4 | instância nova | `({50.0}, "PIX", true, 1) — VIP abaixo do limite` | `retorno=true; ultimoTotal=50.00` | `retorno=true; ultimoTotal=50.00` | ✅ passou | `retorno=true; ultimoTotal=50.00` | ✅ passou |
-| CT14 | processar | CB5 | instância nova | `({200.0}, "PIX", true, 1) — VIP com desconto` | `retorno=true; ultimoTotal=180.00` | `retorno=true; ultimoTotal=180.00` | ✅ passou | `retorno=true; ultimoTotal=180.00` | ✅ passou |
-| CT15 | processar | CB6 (tentativa; inviável) | instância nova | `({+Infinity}, "PIX", false, 1)` | `retorno=false; ultimoTotal=0.00` | `retorno=true; ultimoTotal=Infinity` | ❌ falhou | `retorno=false; ultimoTotal=0.00` | ✅ passou |
-| CT16 | processar | CB3 (NaN) | instância nova | `({NaN}, "PIX", false, 1)` | `retorno=false; ultimoTotal=0.00` | `retorno=true; ultimoTotal=0.00` | ❌ falhou | `retorno=false; ultimoTotal=0.00` | ✅ passou |
-| CT17 | processar | CB7 | instância nova | `(null, "PIX", false, 1)` | `retorno=false; ultimoTotal=0.00` | `retorno=false; ultimoTotal=0.00` | ✅ passou | `retorno=false; ultimoTotal=0.00` | ✅ passou |
-| CT18 | processar | CB7 + estado | instância que já aprovou {50.0}, PIX (ultimoTotal=50.00) | `(null, "PIX", false, 1)` | `retorno=false; ultimoTotal=50.00` | `retorno=true; ultimoTotal=50.00` | ❌ falhou | `retorno=false; ultimoTotal=50.00` | ✅ passou |
-| CT19 | processar + calcularAcrescimo | CB8 | instância nova | `({50.0}, null, false, 1)` | `retorno=false; ultimoTotal=0.00` | `retorno=false; ultimoTotal=0.00` | ✅ passou | `retorno=false; ultimoTotal=0.00` | ✅ passou |
-| CT20 | processar + calcularAcrescimo | CB8 + estado | instância que já aprovou {50.0}, PIX (ultimoTotal=50.00) | `({80.0}, null, false, 1)` | `retorno=false; ultimoTotal=50.00` | `retorno=true; ultimoTotal=50.00` | ❌ falhou | `retorno=false; ultimoTotal=50.00` | ✅ passou |
-| CT21 | processar | CB4 (limite VIP = 100) | instância nova | `({100.0}, "PIX", true, 1)` | `retorno=true; ultimoTotal=100.00` | `retorno=true; ultimoTotal=100.00` | ✅ passou | `retorno=true; ultimoTotal=100.00` | ✅ passou |
-| CT22 | processar | CB5 (limite VIP = 100.01) | instância nova | `({100.01}, "PIX", true, 1)` | `retorno=true; ultimoTotal=90.01` | `retorno=true; ultimoTotal=90.009` | ❌ falhou | `retorno=true; ultimoTotal=90.01` | ✅ passou |
-| CT23 | processar + calcularAcrescimo | CB2 + C2 | instância nova | `({100.0}, "CREDITO", false, 3)` | `retorno=true; ultimoTotal=108.00` | `retorno=true; ultimoTotal=108.00` | ✅ passou | `retorno=true; ultimoTotal=108.00` | ✅ passou |
-| CT24 | processar + calcularAcrescimo | CB5 + C2 | instância nova | `({200.0}, "CREDITO", true, 2)` | `retorno=true; ultimoTotal=194.40` | `retorno=true; ultimoTotal=194.40` | ✅ passou | `retorno=true; ultimoTotal=194.40` | ✅ passou |
-| CT25 | processar + calcularAcrescimo | CB2 + C3 | instância nova | `({100.0}, "CREDITO", false, 1)` | `retorno=true; ultimoTotal=103.00` | `retorno=true; ultimoTotal=103.00` | ✅ passou | `retorno=true; ultimoTotal=103.00` | ✅ passou |
-| CT26 | processar | CB2 (precisão) | instância nova | `({0.1, 0.2}, "PIX", false, 1)` | `retorno=true; ultimoTotal=0.30` | `retorno=true; ultimoTotal=0.30000000000000004` | ❌ falhou | `retorno=true; ultimoTotal=0.30` | ✅ passou |
-| CT27 | processar + calcularAcrescimo | CB2 + C4 | instância nova | `({100.0}, "BOLETO", false, 1)` | `retorno=false; ultimoTotal=0.00` | `retorno=true; ultimoTotal=100.00` | ❌ falhou | `retorno=false; ultimoTotal=0.00` | ✅ passou |
-| CT28 | processar + calcularAcrescimo | CB2 + C4 (deveria ser C2) | instância nova | `({100.0}, "credito", false, 3)` | `retorno=true; ultimoTotal=108.00` | `retorno=true; ultimoTotal=100.00` | ❌ falhou | `retorno=true; ultimoTotal=108.00` | ✅ passou |
-| CT29 | processar + calcularAcrescimo (stub) | CB8 via test double | stub cujo calcularAcrescimo lança IllegalStateException | `({50.0}, "PIX", false, 1)` | `exceção IllegalStateException*` | `retorno=false; ultimoTotal=0.00` | ❌ falhou | `exceção IllegalStateException: falha simulada no cálculo do acréscimo` | ✅ passou |
-| CT30 | processar + calcularAcrescimo (stub) | CB6 via test double | stub cujo calcularAcrescimo devolve -100.0 | `({50.0}, "PIX", false, 1)` | `retorno=false; ultimoTotal=0.00` | `retorno=false; ultimoTotal=0.00` | ✅ passou | N/A (ramo removido) | — |
+| ID | Método | Caminho | Pré-condição | Entrada | Resultado esperado | Observado — original | Situação | Observado — revisado | Situação | Evidência |
+|---|---|---|---|---|---|---|---|---|---|---|
+| CT01 | calcularAcrescimo | C1 | instância nova | `("PIX", 100.0, 1)` | `0.00` | `0.00` | ✅ passou | `0.00` | ✅ passou | [original L7](evidencias/saida_testes_original.txt#L7)<br>[revisado L7](evidencias/saida_testes_revisado.txt#L7) |
+| CT02 | calcularAcrescimo | C2 | instância nova | `("CREDITO", 100.0, 3)` | `8.00` | `8.00` | ✅ passou | `8.00` | ✅ passou | [original L13](evidencias/saida_testes_original.txt#L13)<br>[revisado L13](evidencias/saida_testes_revisado.txt#L13) |
+| CT03 | calcularAcrescimo | C3 | instância nova | `("CREDITO", 100.0, 1)` | `3.00` | `3.00` | ✅ passou | `3.00` | ✅ passou | [original L19](evidencias/saida_testes_original.txt#L19)<br>[revisado L19](evidencias/saida_testes_revisado.txt#L19) |
+| CT04 | calcularAcrescimo | C4 | instância nova | `("BOLETO", 100.0, 1) — forma inexistente` | `exceção IllegalArgumentException*` | `0.00` | ❌ falhou | `exceção IllegalArgumentException: Forma de pagamento é obrigatória.` | ✅ passou | [original L25](evidencias/saida_testes_original.txt#L25)<br>[revisado L25](evidencias/saida_testes_revisado.txt#L25) |
+| CT05 | calcularAcrescimo | C2 (limite parcelas=2) | instância nova | `("CREDITO", 100.0, 2)` | `8.00` | `8.00` | ✅ passou | `8.00` | ✅ passou | [original L31](evidencias/saida_testes_original.txt#L31)<br>[revisado L31](evidencias/saida_testes_revisado.txt#L31) |
+| CT06 | calcularAcrescimo | C4 (deveria ser C2) | instância nova | `("credito", 100.0, 3) — minúsculas` | `8.00` | `0.00` | ❌ falhou | `8.00` | ✅ passou | [original L37](evidencias/saida_testes_original.txt#L37)<br>[revisado L37](evidencias/saida_testes_revisado.txt#L37) |
+| CT07 | calcularAcrescimo | exceção no nó 2 | instância nova | `(null, 100.0, 1)` | `exceção IllegalArgumentException*` | `exceção NullPointerException: Cannot invoke "String.hashCode()" because "<local7>" is null` | ❌ falhou | `exceção IllegalArgumentException: Forma de pagamento é obrigatória.` | ✅ passou | [original L43](evidencias/saida_testes_original.txt#L43)<br>[revisado L43](evidencias/saida_testes_revisado.txt#L43) |
+| CT08 | calcularAcrescimo | C3 (parcelas inválidas) | instância nova | `("CREDITO", 100.0, 0)` | `exceção IllegalArgumentException*` | `3.00` | ❌ falhou | `exceção IllegalArgumentException: Crédito aceita de 1 a 12 parcelas (informado: 0).` | ✅ passou | [original L49](evidencias/saida_testes_original.txt#L49)<br>[revisado L49](evidencias/saida_testes_revisado.txt#L49) |
+| CT09 | calcularAcrescimo | C2 (subtotal negativo) | instância nova | `("CREDITO", -100.0, 3)` | `exceção IllegalArgumentException*` | `-8.00` | ❌ falhou | `exceção IllegalArgumentException: Subtotal deve ser informado e não pode ser negativo.` | ✅ passou | [original L55](evidencias/saida_testes_original.txt#L55)<br>[revisado L55](evidencias/saida_testes_revisado.txt#L55) |
+| CT10 | processar | CB1 | instância nova | `({}, "PIX", false, 1) — pedido vazio` | `retorno=false; ultimoTotal=0.00` | `retorno=true; ultimoTotal=0.00` | ❌ falhou | `retorno=false; ultimoTotal=0.00` | ✅ passou | [original L61](evidencias/saida_testes_original.txt#L61)<br>[revisado L61](evidencias/saida_testes_revisado.txt#L61) |
+| CT11 | processar | CB2 | instância nova | `({50.0}, "PIX", false, 1)` | `retorno=true; ultimoTotal=50.00` | `retorno=true; ultimoTotal=50.00` | ✅ passou | `retorno=true; ultimoTotal=50.00` | ✅ passou | [original L67](evidencias/saida_testes_original.txt#L67)<br>[revisado L67](evidencias/saida_testes_revisado.txt#L67) |
+| CT12 | processar | CB3 | instância nova | `({-10.0}, "PIX", false, 1) — preço negativo` | `retorno=false; ultimoTotal=0.00` | `retorno=true; ultimoTotal=0.00` | ❌ falhou | `retorno=false; ultimoTotal=0.00` | ✅ passou | [original L73](evidencias/saida_testes_original.txt#L73)<br>[revisado L73](evidencias/saida_testes_revisado.txt#L73) |
+| CT13 | processar | CB4 | instância nova | `({50.0}, "PIX", true, 1) — VIP abaixo do limite` | `retorno=true; ultimoTotal=50.00` | `retorno=true; ultimoTotal=50.00` | ✅ passou | `retorno=true; ultimoTotal=50.00` | ✅ passou | [original L79](evidencias/saida_testes_original.txt#L79)<br>[revisado L79](evidencias/saida_testes_revisado.txt#L79) |
+| CT14 | processar | CB5 | instância nova | `({200.0}, "PIX", true, 1) — VIP com desconto` | `retorno=true; ultimoTotal=180.00` | `retorno=true; ultimoTotal=180.00` | ✅ passou | `retorno=true; ultimoTotal=180.00` | ✅ passou | [original L85](evidencias/saida_testes_original.txt#L85)<br>[revisado L85](evidencias/saida_testes_revisado.txt#L85) |
+| CT15 | processar | CB6 (tentativa; inviável) | instância nova | `({+Infinity}, "PIX", false, 1)` | `retorno=false; ultimoTotal=0.00` | `retorno=true; ultimoTotal=Infinity` | ❌ falhou | `retorno=false; ultimoTotal=0.00` | ✅ passou | [original L91](evidencias/saida_testes_original.txt#L91)<br>[revisado L91](evidencias/saida_testes_revisado.txt#L91) |
+| CT16 | processar | CB3 (NaN) | instância nova | `({NaN}, "PIX", false, 1)` | `retorno=false; ultimoTotal=0.00` | `retorno=true; ultimoTotal=0.00` | ❌ falhou | `retorno=false; ultimoTotal=0.00` | ✅ passou | [original L97](evidencias/saida_testes_original.txt#L97)<br>[revisado L97](evidencias/saida_testes_revisado.txt#L97) |
+| CT17 | processar | CB7 | instância nova | `(null, "PIX", false, 1)` | `retorno=false; ultimoTotal=0.00` | `retorno=false; ultimoTotal=0.00` | ✅ passou | `retorno=false; ultimoTotal=0.00` | ✅ passou | [original L103](evidencias/saida_testes_original.txt#L103)<br>[revisado L103](evidencias/saida_testes_revisado.txt#L103) |
+| CT18 | processar | CB7 + estado | instância que já aprovou {50.0}, PIX (ultimoTotal=50.00) | `(null, "PIX", false, 1)` | `retorno=false; ultimoTotal=50.00` | `retorno=true; ultimoTotal=50.00` | ❌ falhou | `retorno=false; ultimoTotal=50.00` | ✅ passou | [original L109](evidencias/saida_testes_original.txt#L109)<br>[revisado L109](evidencias/saida_testes_revisado.txt#L109) |
+| CT19 | processar + calcularAcrescimo | CB8 | instância nova | `({50.0}, null, false, 1)` | `retorno=false; ultimoTotal=0.00` | `retorno=false; ultimoTotal=0.00` | ✅ passou | `retorno=false; ultimoTotal=0.00` | ✅ passou | [original L115](evidencias/saida_testes_original.txt#L115)<br>[revisado L115](evidencias/saida_testes_revisado.txt#L115) |
+| CT20 | processar + calcularAcrescimo | CB8 + estado | instância que já aprovou {50.0}, PIX (ultimoTotal=50.00) | `({80.0}, null, false, 1)` | `retorno=false; ultimoTotal=50.00` | `retorno=true; ultimoTotal=50.00` | ❌ falhou | `retorno=false; ultimoTotal=50.00` | ✅ passou | [original L121](evidencias/saida_testes_original.txt#L121)<br>[revisado L121](evidencias/saida_testes_revisado.txt#L121) |
+| CT21 | processar | CB4 (limite VIP = 100) | instância nova | `({100.0}, "PIX", true, 1)` | `retorno=true; ultimoTotal=100.00` | `retorno=true; ultimoTotal=100.00` | ✅ passou | `retorno=true; ultimoTotal=100.00` | ✅ passou | [original L127](evidencias/saida_testes_original.txt#L127)<br>[revisado L127](evidencias/saida_testes_revisado.txt#L127) |
+| CT22 | processar | CB5 (limite VIP = 100.01) | instância nova | `({100.01}, "PIX", true, 1)` | `retorno=true; ultimoTotal=90.01` | `retorno=true; ultimoTotal=90.009` | ❌ falhou | `retorno=true; ultimoTotal=90.01` | ✅ passou | [original L133](evidencias/saida_testes_original.txt#L133)<br>[revisado L133](evidencias/saida_testes_revisado.txt#L133) |
+| CT23 | processar + calcularAcrescimo | CB2 + C2 | instância nova | `({100.0}, "CREDITO", false, 3)` | `retorno=true; ultimoTotal=108.00` | `retorno=true; ultimoTotal=108.00` | ✅ passou | `retorno=true; ultimoTotal=108.00` | ✅ passou | [original L139](evidencias/saida_testes_original.txt#L139)<br>[revisado L139](evidencias/saida_testes_revisado.txt#L139) |
+| CT24 | processar + calcularAcrescimo | CB5 + C2 | instância nova | `({200.0}, "CREDITO", true, 2)` | `retorno=true; ultimoTotal=194.40` | `retorno=true; ultimoTotal=194.40` | ✅ passou | `retorno=true; ultimoTotal=194.40` | ✅ passou | [original L145](evidencias/saida_testes_original.txt#L145)<br>[revisado L145](evidencias/saida_testes_revisado.txt#L145) |
+| CT25 | processar + calcularAcrescimo | CB2 + C3 | instância nova | `({100.0}, "CREDITO", false, 1)` | `retorno=true; ultimoTotal=103.00` | `retorno=true; ultimoTotal=103.00` | ✅ passou | `retorno=true; ultimoTotal=103.00` | ✅ passou | [original L151](evidencias/saida_testes_original.txt#L151)<br>[revisado L151](evidencias/saida_testes_revisado.txt#L151) |
+| CT26 | processar | CB2 (precisão) | instância nova | `({0.1, 0.2}, "PIX", false, 1)` | `retorno=true; ultimoTotal=0.30` | `retorno=true; ultimoTotal=0.30000000000000004` | ❌ falhou | `retorno=true; ultimoTotal=0.30` | ✅ passou | [original L157](evidencias/saida_testes_original.txt#L157)<br>[revisado L157](evidencias/saida_testes_revisado.txt#L157) |
+| CT27 | processar + calcularAcrescimo | CB2 + C4 | instância nova | `({100.0}, "BOLETO", false, 1)` | `retorno=false; ultimoTotal=0.00` | `retorno=true; ultimoTotal=100.00` | ❌ falhou | `retorno=false; ultimoTotal=0.00` | ✅ passou | [original L163](evidencias/saida_testes_original.txt#L163)<br>[revisado L163](evidencias/saida_testes_revisado.txt#L163) |
+| CT28 | processar + calcularAcrescimo | CB2 + C4 (deveria ser C2) | instância nova | `({100.0}, "credito", false, 3)` | `retorno=true; ultimoTotal=108.00` | `retorno=true; ultimoTotal=100.00` | ❌ falhou | `retorno=true; ultimoTotal=108.00` | ✅ passou | [original L169](evidencias/saida_testes_original.txt#L169)<br>[revisado L169](evidencias/saida_testes_revisado.txt#L169) |
+| CT29 | processar + calcularAcrescimo (stub) | CB8 via test double | stub cujo calcularAcrescimo lança IllegalStateException | `({50.0}, "PIX", false, 1)` | `exceção IllegalStateException*` | `retorno=false; ultimoTotal=0.00` | ❌ falhou | `exceção IllegalStateException: falha simulada no cálculo do acréscimo` | ✅ passou | [original L175](evidencias/saida_testes_original.txt#L175)<br>[revisado L175](evidencias/saida_testes_revisado.txt#L175) |
+| CT30 | processar + calcularAcrescimo (stub) | CB6 via test double | stub cujo calcularAcrescimo devolve -100.0 | `({50.0}, "PIX", false, 1)` | `retorno=false; ultimoTotal=0.00` | `retorno=false; ultimoTotal=0.00` | ✅ passou | N/A (ramo removido) | — | [original L181](evidencias/saida_testes_original.txt#L181) |
 
 **Observação:** CT17 e CT19 passam no original só porque a instância é nova (`aprovado` ainda é `false`). A exceção foi engolida do mesmo jeito. CT18 e CT20 repetem os cenários com uma instância que já aprovou um pedido e expõem o defeito.
 
@@ -366,18 +373,18 @@ A aresta b15 (`total >= 0` falso) nunca é percorrida pela implementação real.
 
 Cobrem as regras e os ramos novos: motivo de rejeição, reinício de estado, limites de parcelas e normalização do código.
 
-| ID | Método | Objetivo | Pré-condição | Entrada | Resultado esperado | Observado | Situação |
-|---|---|---|---|---|---|---|---|
-| CR01 | processar | rejeição com motivo | instância nova | `(null, "PIX", false, 1)` | `O pedido deve ter ao menos um item.` | `O pedido deve ter ao menos um item.` | ✅ passou |
-| CR02 | processar / isAprovado | estado reiniciado | instância que já aprovou {50.0}, PIX (ultimoTotal=50.00) | `({-1.0}, "PIX", false, 1)` | `isAprovado=false; ultimoTotal=50.00` | `isAprovado=false; ultimoTotal=50.00` | ✅ passou |
-| CR03 | processar | parcelas PIX | instância nova | `({50.0}, "PIX", false, 3)` | `PIX aceita somente 1 parcela*` | `PIX aceita somente 1 parcela (informado: 3).` | ✅ passou |
-| CR04 | processar + calcularAcrescimo | limite máx. parcelas | instância nova | `({100.0}, "CREDITO", false, 12)` | `retorno=true; ultimoTotal=108.00` | `retorno=true; ultimoTotal=108.00` | ✅ passou |
-| CR05 | processar | acima do máx. parcelas | instância nova | `({100.0}, "CREDITO", false, 13)` | `Crédito aceita de 1 a 12 parcelas*` | `Crédito aceita de 1 a 12 parcelas (informado: 13).` | ✅ passou |
-| CR06 | processar | normalização do código | instância nova | `({50.0}, "  pix ", false, 1)` | `retorno=true; ultimoTotal=50.00` | `retorno=true; ultimoTotal=50.00` | ✅ passou |
-| CR07 | calcularAcrescimo | validação subtotal | instância nova | `(CREDITO, null, 1)` | `exceção IllegalArgumentException*` | `exceção IllegalArgumentException: Subtotal deve ser informado e não pode ser negativo.` | ✅ passou |
-| CR08 | processar | limite preço = 0 | instância nova | `({0.0, 10.0}, "PIX", false, 1)` | `retorno=true; ultimoTotal=10.00` | `retorno=true; ultimoTotal=10.00` | ✅ passou |
-| CR09 | processar | vários itens + VIP | instância nova | `({60.0, 50.5}, "PIX", true, 1)` | `retorno=true; ultimoTotal=99.45` | `retorno=true; ultimoTotal=99.45` | ✅ passou |
-| CR10 | processar / getMotivoRejeicao | motivo limpo após aprovação | instância que acabou de rejeitar null | `({50.0}, "PIX", false, 1)` | `retorno=true; motivo=null` | `retorno=true; motivo=null` | ✅ passou |
+| ID | Método | Objetivo | Pré-condição | Entrada | Resultado esperado | Observado | Situação | Evidência |
+|---|---|---|---|---|---|---|---|---|
+| CR01 | processar | rejeição com motivo | instância nova | `(null, "PIX", false, 1)` | `O pedido deve ter ao menos um item.` | `O pedido deve ter ao menos um item.` | ✅ passou | [revisado L181](evidencias/saida_testes_revisado.txt#L181) |
+| CR02 | processar / isAprovado | estado reiniciado | instância que já aprovou {50.0}, PIX (ultimoTotal=50.00) | `({-1.0}, "PIX", false, 1)` | `isAprovado=false; ultimoTotal=50.00` | `isAprovado=false; ultimoTotal=50.00` | ✅ passou | [revisado L187](evidencias/saida_testes_revisado.txt#L187) |
+| CR03 | processar | parcelas PIX | instância nova | `({50.0}, "PIX", false, 3)` | `PIX aceita somente 1 parcela*` | `PIX aceita somente 1 parcela (informado: 3).` | ✅ passou | [revisado L193](evidencias/saida_testes_revisado.txt#L193) |
+| CR04 | processar + calcularAcrescimo | limite máx. parcelas | instância nova | `({100.0}, "CREDITO", false, 12)` | `retorno=true; ultimoTotal=108.00` | `retorno=true; ultimoTotal=108.00` | ✅ passou | [revisado L199](evidencias/saida_testes_revisado.txt#L199) |
+| CR05 | processar | acima do máx. parcelas | instância nova | `({100.0}, "CREDITO", false, 13)` | `Crédito aceita de 1 a 12 parcelas*` | `Crédito aceita de 1 a 12 parcelas (informado: 13).` | ✅ passou | [revisado L205](evidencias/saida_testes_revisado.txt#L205) |
+| CR06 | processar | normalização do código | instância nova | `({50.0}, "  pix ", false, 1)` | `retorno=true; ultimoTotal=50.00` | `retorno=true; ultimoTotal=50.00` | ✅ passou | [revisado L211](evidencias/saida_testes_revisado.txt#L211) |
+| CR07 | calcularAcrescimo | validação subtotal | instância nova | `(CREDITO, null, 1)` | `exceção IllegalArgumentException*` | `exceção IllegalArgumentException: Subtotal deve ser informado e não pode ser negativo.` | ✅ passou | [revisado L217](evidencias/saida_testes_revisado.txt#L217) |
+| CR08 | processar | limite preço = 0 | instância nova | `({0.0, 10.0}, "PIX", false, 1)` | `retorno=true; ultimoTotal=10.00` | `retorno=true; ultimoTotal=10.00` | ✅ passou | [revisado L223](evidencias/saida_testes_revisado.txt#L223) |
+| CR09 | processar | vários itens + VIP | instância nova | `({60.0, 50.5}, "PIX", true, 1)` | `retorno=true; ultimoTotal=99.45` | `retorno=true; ultimoTotal=99.45` | ✅ passou | [revisado L229](evidencias/saida_testes_revisado.txt#L229) |
+| CR10 | processar / getMotivoRejeicao | motivo limpo após aprovação | instância que acabou de rejeitar null | `({50.0}, "PIX", false, 1)` | `retorno=true; motivo=null` | `retorno=true; motivo=null` | ✅ passou | [revisado L235](evidencias/saida_testes_revisado.txt#L235) |
 
 ### 7.3 Testes que comprovam as correções
 
