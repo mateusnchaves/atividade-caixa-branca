@@ -48,7 +48,7 @@ atividade-caixa-branca/
 │   └── run-tests.bat              # Windows
 ├── diagramas/                 # grafos: fonte (.dot) e imagens (.png/.svg)
 ├── evidencias/                # saídas reais da execução dos testes e da métrica de V(G)
-│   └── windows/                   # criada ao rodar testes\run-tests.bat no Windows
+│   └── windows/                   # saídas da execução no Windows (testes\run-tests.bat)
 ├── PLANO_DE_TESTE.xlsx        # aba CAIXA BRANCA (ESTÁTICO) preenchida
 └── README.md                  # este relatório
 ```
@@ -57,7 +57,7 @@ atividade-caixa-branca/
 
 ## 2. Instruções de execução
 
-**Pré-requisito:** JDK 11 ou superior (`javac` e `java` no PATH). Não há dependências externas nem banco de dados.
+**Pré-requisito:** JDK 11 ou superior. Não há dependências externas nem banco de dados. No Windows, se o `javac` não estiver no PATH, o `run-tests.bat` procura sozinho um JDK em `JAVA_HOME`, no JDK que acompanha o Apache NetBeans e nas pastas usuais de instalação (Java, Eclipse Adoptium, Microsoft, Zulu, Amazon Corretto).
 
 ### Windows (Prompt de Comando ou PowerShell)
 
@@ -107,7 +107,7 @@ pip install lizard && lizard original/ProcessadorPedidos.java revisado/*.java   
 **O que foi realmente executado:**
 
 - **Linux:** as duas baterias rodaram em OpenJDK 21.0.13, compiladas com `--release 11`. As saídas estão em [`evidencias/`](evidencias/), e as tabelas da seção 7 foram geradas a partir delas.
-- **Windows:** o `testes\run-tests.bat` grava as saídas em `evidencias/windows/`, com a versão do Java registrada no cabeçalho de cada arquivo.
+- **Windows:** as baterias também rodaram no computador do aluno (Windows), em 29/11/2026, pelo `testes\run-tests.bat`, com o JDK 25.0.2 (Eclipse Adoptium) que acompanha o Apache NetBeans. Resultado: original 14/30 e revisado 39/39, **caso a caso idênticos** aos do Linux. As saídas estão em [`evidencias/windows/`](evidencias/windows/), e `compilacao.txt` registra o JDK usado.
 
  Resultado: original **14/30** casos passaram (16 falhas que evidenciam defeitos); revisado **39/39** casos passaram.
 
