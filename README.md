@@ -48,7 +48,7 @@ atividade-caixa-branca/
 │   └── run-tests.bat              # Windows
 ├── diagramas/                 # grafos: fonte (.dot) e imagens (.png/.svg)
 ├── evidencias/                # saídas reais da execução dos testes e da métrica de V(G)
-│   └── windows/                   # saídas da execução no Windows (testes\run-tests.bat)
+│   └── windows/                   # criada ao rodar testes\run-tests.bat no Windows
 ├── PLANO_DE_TESTE.xlsx        # aba CAIXA BRANCA (ESTÁTICO) preenchida
 └── README.md                  # este relatório
 ```
@@ -107,7 +107,7 @@ pip install lizard && lizard original/ProcessadorPedidos.java revisado/*.java   
 **O que foi realmente executado:**
 
 - **Linux:** as duas baterias rodaram em OpenJDK 21.0.13, compiladas com `--release 11`. As saídas estão em [`evidencias/`](evidencias/), e as tabelas da seção 7 foram geradas a partir delas.
-- **Windows:** as baterias também rodaram no computador do aluno pelo `testes\run-tests.bat`. As saídas estão em [`evidencias/windows/`](evidencias/windows/), com a versão do Java registrada no cabeçalho de cada arquivo.
+- **Windows:** o `testes\run-tests.bat` grava as saídas em `evidencias/windows/`, com a versão do Java registrada no cabeçalho de cada arquivo.
 
  Resultado: original **14/30** casos passaram (16 falhas que evidenciam defeitos); revisado **39/39** casos passaram.
 
